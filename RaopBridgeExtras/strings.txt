@@ -1,6 +1,6 @@
 PLUGIN_RAOPBRIDGEEXTRAS_NAME
-	EN	RaopBridge Extras
-	DE	RaopBridge Extras
+	EN	Airplay Bridge Extras
+	DE	Airplay Bridge Extras
 
 PLUGIN_RAOPBRIDGEEXTRAS_DESC
 	EN	Optional enhancements for the AirPlay bridge.
