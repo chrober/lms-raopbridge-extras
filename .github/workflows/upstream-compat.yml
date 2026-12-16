@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: upstream-compat-${{{ github.ref }}
+  group: upstream-compat-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -39,7 +39,7 @@ jobs:
           - target: upstream
             lms: ""
             raop: master
-    name: Compatibility (${{{ matrix.target }})
+    name: Compatibility (${{ matrix.target }})
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,13 +47,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: LMS-Community/slimserver
-          ref: ${{{ matrix.lms }}
+          ref: ${{ matrix.lms }}
           path: upstream/lms
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: philippe44/LMS-Raop
-          ref: ${{{ matrix.raop }}
+          ref: ${{ matrix.raop }}
           path: upstream/raop
           persist-credentials: false
       - name: Record actual upstream revisions
@@ -75,10 +75,10 @@ jobs:
     steps:
       - name: Manage compatibility issue
         env:
-          GH_TOKEN: ${{{ github.token }}
+          GH_TOKEN: ${{ github.token }}
           ISSUE_TITLE: "[automation] LMS/RaopBridge compatibility requires review"
-          RESULT: ${{{ needs.compatibility.result }}
-          RUN_URL: ${{{ github.server_url }}/${{{ github.repository }}/actions/runs/${{{ github.run_id }}
+          RESULT: ${{ needs.compatibility.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
           issue="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title $ISSUE_TITLE" --limit 100 --json number,title | jq -r --arg title "$ISSUE_TITLE" 'map(select(.title == $title)) | .[0].number // empty')"

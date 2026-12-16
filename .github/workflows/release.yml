@@ -16,6 +16,12 @@ on:
         type: boolean
         default: true
   push:
+    branches: [main]
+    paths:
+      - RaopBridgeExtras/**
+      - scripts/update_lms_plugins_repo.py
+      - tests/**
+      - .github/workflows/release.yml
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
 
@@ -42,7 +48,7 @@ jobs:
       - name: Derive version and build package
         id: meta
         env:
-          VERSION_INPUT: ${{{ inputs.version }}
+          VERSION_INPUT: ${{ inputs.version }}
         run: |
           set -euo pipefail
           version="$(python -c 'import xml.etree.ElementTree as E; print(E.parse("RaopBridgeExtras/install.xml").getroot().findtext("version"))')"
@@ -72,15 +78,15 @@ jobs:
           } >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: lms-raopbridge-extras-${{{ steps.meta.outputs.version }}
+          name: lms-raopbridge-extras-${{ steps.meta.outputs.version }}
           path: dist/*
       - name: Publish immutable release
-        if: ${{{ !inputs.dry_run }}
+        if: ${{ github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) }}
         env:
-          GH_TOKEN: ${{{ github.token }}
-          TAG: ${{{ steps.meta.outputs.tag }}
-          VERSION: ${{{ steps.meta.outputs.version }}
-          ASSET: ${{{ steps.meta.outputs.asset }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          ASSET: ${{ steps.meta.outputs.asset }}
         run: |
           set -euo pipefail
           if [[ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]]; then
@@ -97,19 +103,19 @@ jobs:
             gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Airplay Bridge Extras $VERSION" --notes "Initial opt-in resume seek recovery for AirPlay receivers that play silently after pause. Runs alongside the unmodified official RaopBridge plugin."
           fi
       - name: Checkout central LMS extension feed
-        if: ${{{ !inputs.dry_run && (github.event_name != 'workflow_dispatch' || inputs.update_lms_plugins) }}
+        if: ${{ github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run && inputs.update_lms_plugins) }}
         uses: actions/checkout@v4
         with:
           repository: chrober/lms-plugins
           path: lms-plugins
-          token: ${{{ secrets.LMS_PLUGINS_TOKEN || secrets.MS_PLUGINS_TOKEN }}
+          token: ${{ secrets.LMS_PLUGINS_TOKEN || secrets.MS_PLUGINS_TOKEN }}
       - name: Publish extension feed entry
-        if: ${{{ !inputs.dry_run && (github.event_name != 'workflow_dispatch' || inputs.update_lms_plugins) }}
+        if: ${{ github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run && inputs.update_lms_plugins) }}
         env:
-          VERSION: ${{{ steps.meta.outputs.version }}
-          MINIMUM: ${{{ steps.meta.outputs.minimum }}
-          URL: ${{{ steps.meta.outputs.url }}
-          SHA: ${{{ steps.meta.outputs.sha }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          MINIMUM: ${{ steps.meta.outputs.minimum }}
+          URL: ${{ steps.meta.outputs.url }}
+          SHA: ${{ steps.meta.outputs.sha }}
         run: |
           set -euo pipefail
           curl --fail --location --silent --show-error --retry 4 "$URL" -o published-plugin.zip
