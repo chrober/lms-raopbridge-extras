@@ -23,7 +23,7 @@ The setting is separate from the RaopBridge XML configuration; existing XML opt-
 
 ## Releases
 
-The Publish Airplay Bridge Extras workflow supports manual dispatch (including dry runs) and stable `vX.Y.Z` tags. It builds one platform-independent installable ZIP plus a source ZIP, generates SHA-1 and SHA-256 checksums, and updates the [central LMS plugin feed](https://github.com/chrober/lms-plugins) only after the stable release asset can be downloaded and verified. Feed updates require `LMS_PLUGINS_TOKEN` (or legacy `MS_PLUGINS_TOKEN`) with write access to that repository.
+The Publish Airplay Bridge Extras workflow supports manual dispatch (including dry runs) and stable `vX.Y.Z` tags. It builds one platform-independent installable ZIP plus a source ZIP, generates SHA-1 and SHA-256 checksums, and updates the [central LMS plugin feed](https://github.com/chrober/lms-plugins) only after the stable release asset can be downloaded and verified. Feed updates require `LMS_PLUGINS_TOKEN` with write access to that repository.
 
 To install a published release, add the existing central feed `https://raw.githubusercontent.com/chrober/lms-plugins/main/repo.xml` to LMS if it is not already configured. Never install a second copy alongside a manual deployment.
 

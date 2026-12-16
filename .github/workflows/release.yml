@@ -108,7 +108,7 @@ jobs:
         with:
           repository: chrober/lms-plugins
           path: lms-plugins
-          token: ${{ secrets.LMS_PLUGINS_TOKEN || secrets.MS_PLUGINS_TOKEN }}
+          token: ${{ secrets.LMS_PLUGINS_TOKEN }}
       - name: Publish extension feed entry
         if: ${{ github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run && inputs.update_lms_plugins) }}
         env:
