@@ -14,7 +14,7 @@ use Plugins::RaopBridgeExtras::ResumeSeekRecovery;
 my $prefs = preferences('plugin.raopbridgeextras');
 my $log = Slim::Utils::Log->addLogCategory({
     category => 'plugin.raopbridgeextras', defaultLevel => 'WARN',
-    description => 'Airplay Bridge Extras',
+    description => 'AirPlay Bridge Extras',
 });
 my $recovery = Plugins::RaopBridgeExtras::ResumeSeekRecovery->new;
 my %pending;

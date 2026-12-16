@@ -4,7 +4,7 @@
   <name>PLUGIN_RAOPBRIDGEEXTRAS_NAME</name>
   <description>PLUGIN_RAOPBRIDGEEXTRAS_DESC</description>
   <module>Plugins::RaopBridgeExtras::Plugin</module>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <creator>Christoph O'Bermair</creator>
   <defaultState>enabled</defaultState>
   <homepageURL>https://github.com/chrober/lms-raopbridge-extras</homepageURL>

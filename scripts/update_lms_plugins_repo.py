@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update only the platform-independent Airplay Bridge Extras feed entry."""
+"""Update only the platform-independent AirPlay Bridge Extras feed entry."""
 import argparse
 import re
 import xml.etree.ElementTree as ET
@@ -36,7 +36,7 @@ def update(path, version, url, sha, minimum="8.5"):
     for p in existing:
         plugins.remove(p)
     p = ET.SubElement(plugins, "plugin", name=NAME, version=version, minTarget=minimum, maxTarget="*")
-    ET.SubElement(p, "title", lang="EN").text = "Airplay Bridge Extras"
+    ET.SubElement(p, "title", lang="EN").text = "AirPlay Bridge Extras"
     ET.SubElement(p, "desc", lang="EN").text = "Optional enhancements for the AirPlay bridge."
     ET.SubElement(p, "url").text = url
     ET.SubElement(p, "sha").text = sha

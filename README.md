@@ -1,4 +1,4 @@
-# Airplay Bridge Extras
+# AirPlay Bridge Extras
 
 Experimental standalone companion plugin for Lyrion's official AirPlay bridge (RaopBridge). It does not modify or replace RaopBridge, its configuration file or executable.
 
@@ -10,8 +10,8 @@ For receivers that play silently after pause/resume, this opt-in workaround capt
 
 1. Restore the official, unmodified RaopBridge plugin first; do not run the old patched callback and this plugin together.
 2. Copy the `RaopBridgeExtras` folder from this repo into a persistent LMS plugin directory (sibling of other plugin directories). On piCorePlayer, confirm your chosen directory survives reboot and is searched by LMS. Restart LMS.
-3. Enable Airplay Bridge Extras in Settings > Plugins if necessary, then restart if requested.
-4. Open Settings > Player, choose the affected receiver, and select Airplay Bridge Extras. Enable Resume seek recovery and save. Leave other receivers disabled.
+3. Enable AirPlay Bridge Extras in Settings > Plugins if necessary, then restart if requested.
+4. Open Settings > Player, choose the affected receiver, and select AirPlay Bridge Extras. Enable Resume seek recovery and save. Leave other receivers disabled.
 5. Set the `plugin.raopbridgeextras` log category to INFO for diagnostics.
 6. Test pause/resume on the JBL, repeated pause/resume, track changes, stop, radio, and unaffected receivers. Test synchronization separately: LMS seeks can affect a whole sync group. Start with the JBL unsynchronized. Test reboot and an official RaopBridge update.
 
@@ -23,7 +23,7 @@ The setting is separate from the RaopBridge XML configuration; existing XML opt-
 
 ## Releases
 
-The Publish Airplay Bridge Extras workflow supports manual dispatch (including dry runs) and stable `vX.Y.Z` tags. It builds one platform-independent installable ZIP plus a source ZIP, generates SHA-1 and SHA-256 checksums, and updates the [central LMS plugin feed](https://github.com/chrober/lms-plugins) only after the stable release asset can be downloaded and verified. Feed updates require `LMS_PLUGINS_TOKEN` with write access to that repository.
+The Publish AirPlay Bridge Extras workflow supports manual dispatch (including dry runs) and stable `vX.Y.Z` tags. It builds one platform-independent installable ZIP plus a source ZIP, generates SHA-1 and SHA-256 checksums, and updates the [central LMS plugin feed](https://github.com/chrober/lms-plugins) only after the stable release asset can be downloaded and verified. Feed updates require `LMS_PLUGINS_TOKEN` with write access to that repository.
 
 To install a published release, add the existing central feed `https://raw.githubusercontent.com/chrober/lms-plugins/main/repo.xml` to LMS if it is not already configured. Never install a second copy alongside a manual deployment.
 

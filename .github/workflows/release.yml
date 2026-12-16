@@ -1,4 +1,4 @@
-name: "Publish Airplay Bridge Extras"
+name: "Publish AirPlay Bridge Extras"
 
 on:
   workflow_dispatch:
@@ -100,7 +100,7 @@ jobs:
             gh release download "$TAG" --dir published --pattern "$ASSET"
             cmp "dist/$ASSET" "published/$ASSET"
           else
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Airplay Bridge Extras $VERSION" --notes "Initial opt-in resume seek recovery for AirPlay receivers that play silently after pause. Runs alongside the unmodified official RaopBridge plugin."
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "AirPlay Bridge Extras $VERSION" --notes "Corrected the plugin display name to AirPlay Bridge Extras."
           fi
       - name: Checkout central LMS extension feed
         if: ${{ github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run && inputs.update_lms_plugins) }}
@@ -131,7 +131,7 @@ jobs:
             python -c "import xml.etree.ElementTree as ET; ET.parse('repo.xml')"
             if git diff --quiet -- repo.xml; then exit 0; fi
             git add repo.xml
-            git commit -m "Publish Airplay Bridge Extras $VERSION"
+            git commit -m "Publish AirPlay Bridge Extras $VERSION"
             if git push origin "HEAD:$branch"; then exit 0; fi
           done
           exit 1
