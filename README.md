@@ -4,7 +4,7 @@ Experimental standalone companion plugin for Lyrion's official AirPlay bridge (R
 
 ## Resume seek recovery
 
-For receivers that play silently after pause/resume, this opt-in workaround captures the position of a seekable track on pause and rebuilds the stream on resume using LMS's normal seek operation. The original timing (50 ms before seeking, 1.25 s before volume restoration, 1.50 s diagnostic checkpoint) is retained from [the original workaround](https://github.com/chrober/LMS-Raop/tree/fix/jbl-resume-recovery) for [issue #58](https://github.com/philippe44/LMS-Raop/issues/58). Defaults to off for every player. No vendor detection.
+For receivers that play silently after pause/resume, this opt-in workaround captures the position of a seekable track on pause and rebuilds the stream on resume using LMS's normal seek operation. The workaround addresses the pause/resume problem described in [LMS-Raop issue #58](https://github.com/philippe44/LMS-Raop/issues/58). It waits 50 ms before seeking, restores the player volume after a further 1.25 s, and logs a diagnostic checkpoint 1.50 s after seeking. Defaults to off for every player. No vendor detection.
 
 ## Local testing
 
