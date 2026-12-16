@@ -1,0 +1,90 @@
+name: LMS and RaopBridge compatibility
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - RaopBridgeExtras/**
+      - tests/**
+      - scripts/check_upstream.py
+      - .github/workflows/upstream-compat.yml
+  pull_request:
+    paths:
+      - RaopBridgeExtras/**
+      - tests/**
+      - scripts/check_upstream.py
+      - .github/workflows/upstream-compat.yml
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-compat-${{{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: baseline
+            lms: "9.1.1"
+            raop: "5a521666b5b5341177791328e89a1edb60668baf"
+          - target: upstream
+            lms: ""
+            raop: master
+    name: Compatibility (${{{ matrix.target }})
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: LMS-Community/slimserver
+          ref: ${{{ matrix.lms }}
+          path: upstream/lms
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: philippe44/LMS-Raop
+          ref: ${{{ matrix.raop }}
+          path: upstream/raop
+          persist-credentials: false
+      - name: Record actual upstream revisions
+        run: |
+          echo "LMS: $(git -C upstream/lms rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "RaopBridge: $(git -C upstream/raop rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check upstream source contracts
+        run: python scripts/check_upstream.py upstream/lms upstream/raop
+      - name: Run isolated recovery tests
+        run: prove -v tests/*.t
+
+  report:
+    needs: compatibility
+    if: always() && github.event_name == 'schedule' && (needs.compatibility.result == 'success' || needs.compatibility.result == 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Manage compatibility issue
+        env:
+          GH_TOKEN: ${{{ github.token }}
+          ISSUE_TITLE: "[automation] LMS/RaopBridge compatibility requires review"
+          RESULT: ${{{ needs.compatibility.result }}
+          RUN_URL: ${{{ github.server_url }}/${{{ github.repository }}/actions/runs/${{{ github.run_id }}
+        run: |
+          set -euo pipefail
+          issue="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title $ISSUE_TITLE" --limit 100 --json number,title | jq -r --arg title "$ISSUE_TITLE" 'map(select(.title == $title)) | .[0].number // empty')"
+          if [[ "$RESULT" == failure ]]; then
+            printf '%s\n' 'Scheduled compatibility checks failed.' "Review source contracts and isolated tests: $RUN_URL" 'This is not proof of a runtime regression.' > issue.md
+            if [[ -n "$issue" ]]; then gh issue edit "$issue" --repo "$GITHUB_REPOSITORY" --body-file issue.md; else gh issue create --repo "$GITHUB_REPOSITORY" --title "$ISSUE_TITLE" --body-file issue.md; fi
+          elif [[ -n "$issue" ]]; then
+            gh issue close "$issue" --repo "$GITHUB_REPOSITORY" --comment "Compatibility checks passed again: $RUN_URL"
+          fi

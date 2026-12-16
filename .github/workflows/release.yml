@@ -1,0 +1,131 @@
+name: "Publish Airplay Bridge Extras"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (empty reads install.xml)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Build and upload workflow artifacts only"
+        type: boolean
+        default: false
+      update_lms_plugins:
+        description: "Update chrober/lms-plugins after publishing"
+        type: boolean
+        default: true
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: raopbridge-extras-release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: prove -v tests/*.t
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+
+  package-release:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Derive version and build package
+        id: meta
+        env:
+          VERSION_INPUT: ${{{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version="$(python -c 'import xml.etree.ElementTree as E; print(E.parse("RaopBridgeExtras/install.xml").getroot().findtext("version"))')"
+          minimum="$(python -c 'import xml.etree.ElementTree as E; print(E.parse("RaopBridgeExtras/install.xml").getroot().findtext("targetApplication/minVersion"))')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$minimum" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          test -z "$VERSION_INPUT" || test "$VERSION_INPUT" = "$version"
+          tag="v$version"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then test "$GITHUB_REF" = refs/heads/main; fi
+          asset="lms-raopbridge-extras-$version.zip"
+          mkdir dist
+          git archive --format=zip --output="dist/$asset" "$GITHUB_SHA" RaopBridgeExtras
+          unzip -tq "dist/$asset"
+          unzip -p "dist/$asset" RaopBridgeExtras/install.xml | cmp - RaopBridgeExtras/install.xml
+          unzip -p "dist/$asset" RaopBridgeExtras/Plugin.pm | cmp - RaopBridgeExtras/Plugin.pm
+          git archive --format=zip --output="dist/lms-raopbridge-extras-source-$version.zip" "$GITHUB_SHA"
+          unzip -tq "dist/lms-raopbridge-extras-source-$version.zip"
+          for file in dist/*.zip; do (cd dist && sha1sum "$(basename "$file")" > "$(basename "$file").sha1" && sha256sum "$(basename "$file")" > "$(basename "$file").sha256"); done
+          {
+            echo "version=$version"
+            echo "minimum=$minimum"
+            echo "tag=$tag"
+            echo "asset=$asset"
+            echo "sha=$(sha1sum "dist/$asset" | cut -d ' ' -f1)"
+            echo "url=https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$asset"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lms-raopbridge-extras-${{{ steps.meta.outputs.version }}
+          path: dist/*
+      - name: Publish immutable release
+        if: ${{{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{{ github.token }}
+          TAG: ${{{ steps.meta.outputs.tag }}
+          VERSION: ${{{ steps.meta.outputs.version }}
+          ASSET: ${{{ steps.meta.outputs.asset }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]]; then
+            git fetch --no-tags origin "refs/tags/$TAG:refs/tags/$TAG"
+            test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # A retry may repair feed publication, but must never overwrite an asset.
+            test "$(gh release view "$TAG" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
+            mkdir -p published
+            gh release download "$TAG" --dir published --pattern "$ASSET"
+            cmp "dist/$ASSET" "published/$ASSET"
+          else
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Airplay Bridge Extras $VERSION" --notes "Initial opt-in resume seek recovery for AirPlay receivers that play silently after pause. Runs alongside the unmodified official RaopBridge plugin."
+          fi
+      - name: Checkout central LMS extension feed
+        if: ${{{ !inputs.dry_run && (github.event_name != 'workflow_dispatch' || inputs.update_lms_plugins) }}
+        uses: actions/checkout@v4
+        with:
+          repository: chrober/lms-plugins
+          path: lms-plugins
+          token: ${{{ secrets.LMS_PLUGINS_TOKEN || secrets.MS_PLUGINS_TOKEN }}
+      - name: Publish extension feed entry
+        if: ${{{ !inputs.dry_run && (github.event_name != 'workflow_dispatch' || inputs.update_lms_plugins) }}
+        env:
+          VERSION: ${{{ steps.meta.outputs.version }}
+          MINIMUM: ${{{ steps.meta.outputs.minimum }}
+          URL: ${{{ steps.meta.outputs.url }}
+          SHA: ${{{ steps.meta.outputs.sha }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --retry 4 "$URL" -o published-plugin.zip
+          test "$(sha1sum published-plugin.zip | cut -d ' ' -f1)" = "$SHA"
+          cd lms-plugins
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          branch="$(git branch --show-current)"
+          for attempt in 1 2 3; do
+            git fetch origin "$branch"
+            git reset --hard "origin/$branch"
+            python ../scripts/update_lms_plugins_repo.py --repo-xml repo.xml --version "$VERSION" --url "$URL" --sha "$SHA" --min-target "$MINIMUM"
+            python -c "import xml.etree.ElementTree as ET; ET.parse('repo.xml')"
+            if git diff --quiet -- repo.xml; then exit 0; fi
+            git add repo.xml
+            git commit -m "Publish Airplay Bridge Extras $VERSION"
+            if git push origin "HEAD:$branch"; then exit 0; fi
+          done
+          exit 1

@@ -21,4 +21,10 @@ The setting is separate from the RaopBridge XML configuration; existing XML opt-
 
 `prove -v tests/*.t` runs isolated Perl tests, including the callback against mocked LMS services. These are not a replacement for live LMS and hardware tests. Minimum LMS version 8.5 is a provisional compatibility target, not a tested version matrix.
 
-No release feed or distribution registration has been created yet.
+## Releases
+
+The Publish Airplay Bridge Extras workflow supports manual dispatch (including dry runs) and stable `vX.Y.Z` tags. It builds one platform-independent installable ZIP plus a source ZIP, generates SHA-1 and SHA-256 checksums, and updates the [central LMS plugin feed](https://github.com/chrober/lms-plugins) only after the stable release asset can be downloaded and verified. Feed updates require `LMS_PLUGINS_TOKEN` (or legacy `MS_PLUGINS_TOKEN`) with write access to that repository.
+
+To install a published release, add the existing central feed `https://raw.githubusercontent.com/chrober/lms-plugins/main/repo.xml` to LMS if it is not already configured. Never install a second copy alongside a manual deployment.
+
+Weekly compatibility checks compare the LMS 9.1.1 baseline and current upstream sources, run isolated recovery tests, and open or close a tracking issue on scheduled failures/recovery. The source checks are static contract smoke tests, not runtime or hardware verification.
