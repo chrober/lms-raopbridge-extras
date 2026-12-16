@@ -81,7 +81,7 @@ sub resumeSeekRecovery {
     my $id = $client->id;
     my $enabled = enabled($client);
     my $mode = Slim::Player::Source::playmode($client);
-    $log->info(sprintf('Resume recovery for %s: observed %s in %s mode; setting %s',
+    $log->debug(sprintf('Resume recovery for %s: observed %s in %s mode; setting %s',
         $client->name, $request->getRequestString, $mode, $enabled ? 'enabled' : 'disabled'));
     if (!$enabled || $mode eq 'stop') {
         _cancel($id);

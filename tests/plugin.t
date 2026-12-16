@@ -8,8 +8,8 @@ BEGIN {
     sub import { no strict 'refs'; *{caller().'::preferences'} = sub { bless {}, 'TestPrefs' } }
     $INC{'Slim/Utils/Prefs.pm'} = 1;
     package TestPrefs; sub client { $_[1] } 
-    package Slim::Utils::Log; sub addLogCategory { bless {}, 'TestLog' } $INC{'Slim/Utils/Log.pm'} = 1;
-    package TestLog; sub info {}
+    package Slim::Utils::Log; our $category; sub addLogCategory { $category = $_[1]; bless {}, 'TestLog' } $INC{'Slim/Utils/Log.pm'} = 1;
+    package TestLog; our (@info, @debug); sub info { push @info, $_[1] } sub debug { push @debug, $_[1] }
     package Slim::Utils::PluginManager; our $enabled = 0; sub isEnabled { $enabled } $INC{'Slim/Utils/PluginManager.pm'} = 1;
     package Slim::Control::Request; our $callback; our $filter; sub subscribe { ($callback,$filter)=@_ } sub unsubscribe { undef $callback } $INC{'Slim/Control/Request.pm'} = 1;
     package Slim::Player::Source; sub playmode { $_[0]->{mode} } sub songTime { $_[0]->{time} } sub gototime { push @{$_[0]->{seeks}}, $_[1] } $INC{'Slim/Player/Source.pm'} = 1;
@@ -20,6 +20,7 @@ BEGIN {
 }
 require './RaopBridgeExtras/Plugin.pm';
 my $plugin = 'Plugins::RaopBridgeExtras::Plugin';
+is($Slim::Utils::Log::category->{defaultLevel}, 'WARN', 'default log level is WARN');
 $plugin->initPlugin;
 $plugin->postinitPlugin;
 ok(!defined $Slim::Control::Request::callback, 'does not subscribe without official bridge');
@@ -31,6 +32,9 @@ sub event { my ($c,$mode)=@_; $c->{mode}=$mode; $Slim::Control::Request::callbac
 sub drain { Slim::Utils::Timers::fire() while @Slim::Utils::Timers::timers }
 my $a = client('a'); my $b=client('b','RaopBridge',0); my $c=client('c','Other');
 event($a,'pause'); event($a,'play'); event($a,'play');
+like($TestLog::debug[0], qr/observed pause in pause mode; setting enabled/, 'event observation logged at DEBUG');
+ok(!grep(/observed /, @TestLog::info), 'event observations not logged at INFO');
+ok(grep(/rebuilding seekable source/, @TestLog::info), 'actual recovery remains at INFO');
 is(scalar @Slim::Utils::Timers::timers,1,'duplicate resume does not create second timer');
 drain(); is_deeply($a->{seeks},[42.5],'seek to captured position'); is_deeply($a->{volumes},[45],'volume restored');
 event($b,'pause'); event($b,'play'); event($c,'pause'); event($c,'play'); drain(); is_deeply($b->{seeks},[],'disabled receiver untouched'); is_deeply($c->{seeks},[],'other player untouched');
