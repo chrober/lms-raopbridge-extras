@@ -1,0 +1,10 @@
+[% PROCESS settings/header.html %]
+[% WRAPPER settingSection %]
+    [% WRAPPER settingGroup title="PLUGIN_RAOPBRIDGEEXTRAS_RESUME" desc="PLUGIN_RAOPBRIDGEEXTRAS_RESUME_DESC" %]
+        <select name="pref_resume_seek_recovery" id="pref_resume_seek_recovery" class="stdedit">
+            <option value="0" [% UNLESS prefs.pref_resume_seek_recovery %]selected="selected"[% END %]>[% "PLUGIN_RAOPBRIDGEEXTRAS_DISABLED" | string %]</option>
+            <option value="1" [% IF prefs.pref_resume_seek_recovery %]selected="selected"[% END %]>[% "PLUGIN_RAOPBRIDGEEXTRAS_ENABLED" | string %]</option>
+        </select>
+    [% END %]
+[% END %]
+[% PROCESS settings/footer.html %]

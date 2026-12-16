@@ -1,0 +1,8 @@
+name: Perl tests
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: prove -v tests/*.t

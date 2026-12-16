@@ -1,0 +1,23 @@
+PLUGIN_RAOPBRIDGEEXTRAS_NAME
+	EN	RaopBridge Extras
+	DE	RaopBridge Extras
+
+PLUGIN_RAOPBRIDGEEXTRAS_DESC
+	EN	Optional enhancements for the AirPlay bridge.
+	DE	Optionale Erweiterungen für die AirPlay-Bridge.
+
+PLUGIN_RAOPBRIDGEEXTRAS_RESUME
+	EN	Resume seek recovery
+	DE	Wiedergabe nach Pause wiederherstellen
+
+PLUGIN_RAOPBRIDGEEXTRAS_RESUME_DESC
+	EN	Rebuild the audio stream when resuming a seekable track. Enable only on receivers affected by silent playback after pause. Seeking can affect synchronized players.
+	DE	Baut den Audiostream beim Fortsetzen eines seekbaren Titels neu auf. Nur für Empfänger aktivieren, die nach einer Pause stumm bleiben. Positionsänderungen können synchronisierte Player betreffen.
+
+PLUGIN_RAOPBRIDGEEXTRAS_DISABLED
+	EN	Disabled
+	DE	Deaktiviert
+
+PLUGIN_RAOPBRIDGEEXTRAS_ENABLED
+	EN	Enabled
+	DE	Aktiviert

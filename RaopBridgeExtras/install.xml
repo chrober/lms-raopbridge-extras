@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension>
+  <id>9f23fa48-9e90-4c72-89b1-568a5cf816b4</id>
+  <name>PLUGIN_RAOPBRIDGEEXTRAS_NAME</name>
+  <description>PLUGIN_RAOPBRIDGEEXTRAS_DESC</description>
+  <module>Plugins::RaopBridgeExtras::Plugin</module>
+  <version>0.1.0</version>
+  <creator>Christoph O'Bermair</creator>
+  <defaultState>enabled</defaultState>
+  <homepageURL>https://github.com/chrober/lms-raopbridge-extras</homepageURL>
+  <type>2</type>
+  <targetApplication><id>Logitech Media Server</id><minVersion>8.5</minVersion><maxVersion>*</maxVersion></targetApplication>
+</extension>
